@@ -2,14 +2,18 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/shivamchaubey027/campus-fabric/internal/intent"
 	"github.com/shivamchaubey027/campus-fabric/internal/plan"
+	"github.com/shivamchaubey027/campus-fabric/internal/probe"
 	"github.com/shivamchaubey027/campus-fabric/internal/render"
 )
 
@@ -21,6 +25,8 @@ func main() {
 	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
 	intentPath := fs.String("intent", "intent/campus.yaml", "intent file")
 	out := fs.String("out", "lab", "output directory for compile")
+	workers := fs.Int("workers", 16, "probe: probes running at the same time")
+	jsonOut := fs.String("json", "", "probe: also write every result as JSON lines to this file")
 	fs.Parse(args)
 
 	in, err := intent.Load(*intentPath)
@@ -33,6 +39,8 @@ func main() {
 		check(compile(p, *out))
 	case "plan":
 		printPlan(p)
+	case "probe":
+		os.Exit(runProbe(p, *workers, *jsonOut))
 	default:
 		usage()
 	}
@@ -40,9 +48,51 @@ func main() {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage: fabricctl <command> [-intent intent/campus.yaml]
-  compile [-out lab]   write router configs, firewall rules and the compose file
-  plan                 print every router, link and address the intent produces`)
+  compile [-out lab]                write router configs, firewall rules and the compose file
+  plan                              print every router, link and address the intent produces
+  probe [-workers 16] [-json file]  send real packets from every host to every host on every policy
+                                    port, compare with the intent; exit 1 if any cell disagrees`)
 	os.Exit(2)
+}
+
+// runProbe proves the policy on the running lab and returns the exit code.
+func runProbe(p *plan.Plan, workers int, jsonOut string) int {
+	cases := probe.Cases(p)
+	// Preflight: one probe first, so "docker is not reachable" is one clear message, not 252 mismatches.
+	if r := (probe.Docker{Prefix: render.Prefix}).Probe(context.Background(), cases[0]); strings.HasPrefix(r.Err, "docker exec failed") {
+		fmt.Fprintln(os.Stderr, "fabricctl probe: cannot run probes inside the lab:", strings.TrimPrefix(r.Err, "docker exec failed: "))
+		fmt.Fprintln(os.Stderr, "is the lab up (cd lab && docker compose up -d) and can this shell run docker?")
+		return 2
+	}
+	fmt.Fprintf(os.Stderr, "probing %d cells (%d hosts x %d hosts x %d ports) with %d workers...\n",
+		len(cases), len(p.Hosts), len(p.Hosts)-1, len(p.Intent.ProbePorts()), workers)
+	start := time.Now()
+	results := probe.Run(context.Background(), probe.Docker{Prefix: render.Prefix}, cases, workers,
+		func(done, total int) {
+			if done%25 == 0 || done == total {
+				fmt.Fprintf(os.Stderr, "  %d/%d\n", done, total)
+			}
+		})
+	elapsed := time.Since(start)
+
+	probe.WriteMatrix(os.Stdout, results, p.Intent.ProbePorts())
+	s := probe.Summarize(results)
+	fmt.Printf("\n%d/%d cells match the intent (%d mismatches) in %.1fs\n",
+		s.OK, s.Total, len(s.Mismatches), elapsed.Seconds())
+	for _, r := range s.Mismatches {
+		fmt.Println("  MISMATCH", probe.Explain(r))
+	}
+	if jsonOut != "" {
+		f, err := os.Create(jsonOut)
+		check(err)
+		check(probe.WriteJSON(f, results))
+		check(f.Close())
+		fmt.Println("results written to", jsonOut)
+	}
+	if len(s.Mismatches) > 0 {
+		return 1
+	}
+	return 0
 }
 
 func check(err error) {
