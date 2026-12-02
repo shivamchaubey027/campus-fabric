@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1210" width="1200" height="1210">
+<defs><marker id="ar-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="ar-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="ar-ret" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0e7490"/></marker><marker id="ar-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect x="0" y="0" width="1200" height="1210" rx="0" fill="#f6f7f9" stroke="none" stroke-width="1"/>
+<text x="32" y="40" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#1d2433" text-anchor="start">Campus Fabric: who is who</text>
+<rect x="20" y="90" width="1160" height="232" rx="12" fill="#eef1f5" stroke="#9aa6b8" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="36" y="112" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#5b6474" text-anchor="start">OUTSIDE · the internet (simulated in the lab)</text>
+<rect x="20" y="340" width="1160" height="580" rx="12" fill="#f1f7f2" stroke="#9aa6b8" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="36" y="362" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#5b6474" text-anchor="start">CAMPUS · Northfield (one organisation, AS65100)</text>
+<line x1="300.0" y1="218.0" x2="900.0" y2="218.0" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+<text x="905" y="222" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#5b6474" text-anchor="start">internet street 198.51.100.0/24</text>
+<text x="600" y="236" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle" font-style="italic">ISPs swap routes with each other here</text>
+<line x1="600.0" y1="184.0" x2="600.0" y2="218.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="380.0" y1="218.0" x2="380.0" y2="253.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="820.0" y1="218.0" x2="820.0" y2="253.0" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+<line x1="380.0" y1="311.0" x2="380.0" y2="380.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="820.0" y1="311.0" x2="820.0" y2="380.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="490.0" y1="410.0" x2="710.0" y2="410.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="380.0" y1="440.0" x2="380.0" y2="521.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="474.3" y1="440.0" x2="728.9" y2="521.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="725.7" y1="440.0" x2="471.1" y2="521.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="820.0" y1="440.0" x2="820.0" y2="521.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="485.0" y1="550.0" x2="715.0" y2="550.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="228.0" y1="666.0" x2="342.0" y2="579.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="290.0" y1="672.0" x2="715.0" y2="574.2" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="556.0" y1="666.0" x2="424.0" y2="579.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="644.0" y1="666.0" x2="776.0" y2="579.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="910.0" y1="672.0" x2="485.0" y2="574.2" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="972.0" y1="666.0" x2="858.0" y2="579.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<text x="600" y="400" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle" font-style="italic">gates share routes (iBGP)</text>
+<text x="392" y="346" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="start" font-style="italic">cable to ISP (eBGP)</text>
+<line x1="168.8" y1="724.0" x2="105.0" y2="813.0" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+<line x1="211.2" y1="724.0" x2="275.0" y2="813.0" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+<line x1="578.8" y1="724.0" x2="515.0" y2="813.0" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+<line x1="621.2" y1="724.0" x2="685.0" y2="813.0" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+<line x1="988.8" y1="724.0" x2="925.0" y2="813.0" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+<line x1="1031.2" y1="724.0" x2="1095.0" y2="813.0" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/>
+<rect x="495.0" y="126.0" width="210" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="495.0" y="126.0" width="210" height="58" rx="8" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<rect x="495.0" y="126.0" width="210" height="58" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="600" y="147" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">web</text>
+<text x="600" y="163" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">the internet&#x27;s test website</text>
+<text x="600" y="177" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">198.51.100.10</text>
+<rect x="270.0" y="253.0" width="220" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="270.0" y="253.0" width="220" height="58" rx="8" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<rect x="270.0" y="253.0" width="220" height="58" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="380" y="274" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">isp1</text>
+<text x="380" y="290" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">internet provider 1 (PRIMARY)</text>
+<text x="380" y="304" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">AS65001</text>
+<rect x="710.0" y="253.0" width="220" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<rect x="710.0" y="253.0" width="220" height="58" rx="8" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<rect x="710.0" y="253.0" width="220" height="58" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="820" y="274" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">isp2</text>
+<text x="820" y="290" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">internet provider 2 (backup)</text>
+<text x="820" y="304" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">AS65002</text>
+<rect x="270.0" y="380.0" width="220" height="60" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="380" y="402" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">border1</text>
+<text x="380" y="418" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">city gate to isp1</text>
+<text x="380" y="432" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">public address 203.0.113.1</text>
+<rect x="451.6" y="371.0" width="32.400000000000006" height="17" rx="8.5" fill="#c2410c" stroke="none" stroke-width="1"/>
+<text x="467.8" y="382.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">NAT</text>
+<rect x="401.6" y="371.0" width="46.0" height="17" rx="8.5" fill="#b91c1c" stroke="none" stroke-width="1"/>
+<text x="424.6" y="382.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">GUARD</text>
+<rect x="710.0" y="380.0" width="220" height="60" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="820" y="402" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">border2</text>
+<text x="820" y="418" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">city gate to isp2</text>
+<text x="820" y="432" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">public address 203.0.113.129</text>
+<rect x="891.6" y="371.0" width="32.400000000000006" height="17" rx="8.5" fill="#c2410c" stroke="none" stroke-width="1"/>
+<text x="907.8000000000001" y="382.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">NAT</text>
+<rect x="841.6" y="371.0" width="46.0" height="17" rx="8.5" fill="#b91c1c" stroke="none" stroke-width="1"/>
+<text x="864.6" y="382.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">GUARD</text>
+<rect x="275.0" y="521.0" width="210" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="380" y="542" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">core1</text>
+<text x="380" y="558" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">highway interchange</text>
+<text x="380" y="572" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">no guard, only forwards</text>
+<rect x="715.0" y="521.0" width="210" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="820" y="542" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">core2</text>
+<text x="820" y="558" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">highway interchange</text>
+<text x="820" y="572" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">no guard, only forwards</text>
+<rect x="90.0" y="666.0" width="200" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="190" y="687" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">eng</text>
+<text x="190" y="703" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">building router</text>
+<text x="190" y="717" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">gateway for 2 streets</text>
+<rect x="238.0" y="657.0" width="46.0" height="17" rx="8.5" fill="#b91c1c" stroke="none" stroke-width="1"/>
+<text x="261.0" y="668.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">GUARD</text>
+<rect x="500.0" y="666.0" width="200" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="600" y="687" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">hostel</text>
+<text x="600" y="703" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">building router</text>
+<text x="600" y="717" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">gateway for 2 streets</text>
+<rect x="648.0" y="657.0" width="46.0" height="17" rx="8.5" fill="#b91c1c" stroke="none" stroke-width="1"/>
+<text x="671.0" y="668.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">GUARD</text>
+<rect x="910.0" y="666.0" width="200" height="58" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="1010" y="687" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1d2433" text-anchor="middle">admin</text>
+<text x="1010" y="703" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5b6474" text-anchor="middle">building router</text>
+<text x="1010" y="717" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5b6474" text-anchor="middle">gateway for 2 streets</text>
+<rect x="1058.0" y="657.0" width="46.0" height="17" rx="8.5" fill="#b91c1c" stroke="none" stroke-width="1"/>
+<text x="1081.0" y="668.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">GUARD</text>
+<rect x="30.0" y="813.0" width="150" height="84" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="30.0" y="813.0" width="150" height="84" rx="8" fill="#2563eb" fill-opacity="0.08" stroke="none" stroke-width="1"/>
+<text x="105" y="835" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1d2433" text-anchor="middle">eng-students</text>
+<text x="105" y="852" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#2563eb" text-anchor="middle">students zone</text>
+<text x="105" y="870" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1d2433" text-anchor="middle">10.10.10.10</text>
+<text x="105" y="886" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle">gateway 10.10.10.254</text>
+<rect x="200.0" y="813.0" width="150" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<rect x="200.0" y="813.0" width="150" height="84" rx="8" fill="#059669" fill-opacity="0.08" stroke="none" stroke-width="1"/>
+<text x="275" y="835" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1d2433" text-anchor="middle">eng-staff</text>
+<text x="275" y="852" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">staff zone</text>
+<text x="275" y="870" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1d2433" text-anchor="middle">10.10.20.10</text>
+<text x="275" y="886" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle">gateway 10.10.20.254</text>
+<rect x="440.0" y="813.0" width="150" height="84" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<rect x="440.0" y="813.0" width="150" height="84" rx="8" fill="#2563eb" fill-opacity="0.08" stroke="none" stroke-width="1"/>
+<text x="515" y="835" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1d2433" text-anchor="middle">hostel-students</text>
+<text x="515" y="852" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#2563eb" text-anchor="middle">students zone</text>
+<text x="515" y="870" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1d2433" text-anchor="middle">10.20.10.10</text>
+<text x="515" y="886" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle">gateway 10.20.10.254</text>
+<rect x="610.0" y="813.0" width="150" height="84" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<rect x="610.0" y="813.0" width="150" height="84" rx="8" fill="#d97706" fill-opacity="0.08" stroke="none" stroke-width="1"/>
+<text x="685" y="835" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1d2433" text-anchor="middle">hostel-iot</text>
+<text x="685" y="852" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#d97706" text-anchor="middle">iot zone</text>
+<text x="685" y="870" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1d2433" text-anchor="middle">10.20.40.10</text>
+<text x="685" y="886" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle">gateway 10.20.40.254</text>
+<rect x="850.0" y="813.0" width="150" height="84" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<rect x="850.0" y="813.0" width="150" height="84" rx="8" fill="#059669" fill-opacity="0.08" stroke="none" stroke-width="1"/>
+<text x="925" y="835" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1d2433" text-anchor="middle">admin-staff</text>
+<text x="925" y="852" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">staff zone</text>
+<text x="925" y="870" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1d2433" text-anchor="middle">10.30.20.10</text>
+<text x="925" y="886" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle">gateway 10.30.20.254</text>
+<rect x="1020.0" y="813.0" width="150" height="84" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="1020.0" y="813.0" width="150" height="84" rx="8" fill="#7c3aed" fill-opacity="0.08" stroke="none" stroke-width="1"/>
+<text x="1095" y="835" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1d2433" text-anchor="middle">admin-servers</text>
+<text x="1095" y="852" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#7c3aed" text-anchor="middle">servers zone</text>
+<text x="1095" y="870" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1d2433" text-anchor="middle">10.30.30.10</text>
+<text x="1095" y="886" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#5b6474" text-anchor="middle">gateway 10.30.30.254</text>
+<rect x="20" y="940" width="1160" height="260" rx="12" fill="#ffffff" stroke="#9aa6b8" stroke-width="1"/>
+<text x="40" y="966" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1d2433" text-anchor="start">How to read this</text>
+<line x1="44.0" y1="996.0" x2="104.0" y2="996.0" stroke="#9aa6b8" stroke-width="1.6" stroke-linecap="round"/>
+<text x="120" y="1000.0" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">Cable between two routers. Every cable is its own tiny network</text>
+<text x="120" y="1018.85" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">(a /29), e.g. the eng-core1 cable is 10.0.0.56/29.</text>
+<rect x="44" y="1042" width="46.0" height="17" rx="8.5" fill="#b91c1c" stroke="none" stroke-width="1"/>
+<text x="67.0" y="1053.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">GUARD</text>
+<text x="120" y="1054.0" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">Has a security guard (firewall, nftables). Building guards check</text>
+<text x="120" y="1072.85" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">users; border guards check the internet.</text>
+<rect x="44" y="1096" width="32.400000000000006" height="17" rx="8.5" fill="#c2410c" stroke="none" stroke-width="1"/>
+<text x="60.2" y="1107.5" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">NAT</text>
+<text x="120" y="1108.0" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">Swaps the private 10.x address for a public 203.0.113.x one on</text>
+<text x="120" y="1126.85" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">the way out.</text>
+<rect x="44" y="1142" width="60" height="22" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="120" y="1157.0" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">Test computer: one stand-in for all the real laptops on that</text>
+<text x="120" y="1175.85" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">street (colour = its zone).</text>
+<text x="640" y="966" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1d2433" text-anchor="start">Address decoder</text>
+<text x="640" y="996" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#1d2433" text-anchor="start">10 . building . street . house</text>
+<text x="640" y="1020" font-family="ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="400" fill="#1d2433" text-anchor="start">10.20.40.10  =  hostel(20) · iot(40) · house 10</text>
+<text x="640" y="1046.0" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">House .254 is always the building router (the street&#x27;s gateway).</text>
+<text x="640" y="1064.85" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">House .10 is always the test computer. Those two numbers are fixed</text>
+<text x="640" y="1083.7" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">in the Go code (plan.go), not in the YAML.</text>
+<text x="640" y="1110.0" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">Not drawn: a management network 172.31.0.0/24 that reaches every</text>
+<text x="640" y="1128.85" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">router. It is an admin-only side door and never carries user</text>
+<text x="640" y="1147.7" font-family="Inter, 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6474" text-anchor="start">traffic.</text>
+</svg>
