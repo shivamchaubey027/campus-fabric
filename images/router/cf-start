@@ -1,0 +1,27 @@
+#!/bin/sh
+# Router boot: name every interface after what it connects to, load the firewall, then start FRR.
+# Docker attaches networks in no guaranteed order (eth0, eth1...), so names come from addresses in links.map.
+set -eu
+
+while read -r ip name; do
+  [ -z "$ip" ] && continue
+  dev=$(ip -o -4 addr show | awk -v ip="$ip" '{ split($4, a, "/"); if (a[1] == ip) print $2 }')
+  if [ -z "$dev" ]; then
+    echo "cf-start: no interface holds $ip (wanted $name)" >&2
+    exit 1
+  fi
+  if [ "$dev" != "$name" ]; then
+    ip link set "$dev" down
+    ip link set "$dev" name "$name"
+    ip link set "$name" up
+  fi
+done < /etc/frr/links.map
+
+# Docker never adds a default route on internal networks; make sure, so a stray one cannot bypass the routers.
+ip route del default 2>/dev/null || true
+
+if [ -s /etc/frr/nftables.nft ]; then
+  nft -f /etc/frr/nftables.nft
+fi
+
+exec /usr/lib/frr/docker-start

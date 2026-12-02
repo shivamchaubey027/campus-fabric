@@ -1,0 +1,5 @@
+#!/bin/sh
+# Host boot: point the default route at the building router (Docker gives none on internal networks), then serve.
+set -eu
+ip route replace default via "$GATEWAY"
+exec /usr/local/bin/responder serve $PORTS

@@ -1,0 +1,59 @@
+# Single source of truth for the campus network.
+# `fabricctl compile` turns this into router configs, firewall rules and the lab topology.
+# `fabricctl verify` proves the running network matches the policy section.
+
+campus:
+  name: Northfield Campus
+  asn: 65100
+  public_prefix: 203.0.113.0/24   # announced to both ISPs; each border also announces its /25 so NAT return traffic comes back to the border that holds the state
+  loopbacks: 10.255.0.0/24
+  links: 10.0.0.0/16              # one /29 per point-to-point link (Docker's bridge takes .1)
+  bfd: true                       # sub-second failure detection on every routed link; set false to measure the difference
+
+upstreams:
+  - name: isp1
+    asn: 65001
+    border: border1
+    local_pref: 200               # primary exit
+  - name: isp2
+    asn: 65002
+    border: border2
+    local_pref: 100               # backup exit
+
+internet:
+  prefix: 198.51.100.0/24
+  hosts:
+    - name: web
+      ip: 198.51.100.10
+      gateway: isp1
+
+borders: [border1, border2]
+core: [core1, core2]
+
+# Each building router is dual-homed to both cores. Segments are /24s: 10.<building id>.<segment id>.0/24.
+buildings:
+  - name: eng
+    id: 10
+    segments:
+      - { name: students, id: 10, zone: students }
+      - { name: staff,    id: 20, zone: staff }
+  - name: hostel
+    id: 20
+    segments:
+      - { name: students, id: 10, zone: students }
+      - { name: iot,      id: 40, zone: iot }
+  - name: admin
+    id: 30
+    segments:
+      - { name: staff,    id: 20, zone: staff }
+      - { name: servers,  id: 30, zone: servers }
+
+# Default deny between zones. Traffic inside one segment never crosses a router, so it cannot be filtered here.
+# The "internet" zone is everything outside the campus.
+policy:
+  - { from: students, to: internet, ports: [tcp/80, tcp/443, udp/53] }
+  - { from: students, to: servers,  ports: [tcp/443] }                  # student portal
+  - { from: staff,    to: internet, ports: [any] }
+  - { from: staff,    to: servers,  ports: [tcp/22, tcp/443] }
+  - { from: staff,    to: staff,    ports: [any] }                      # staff in different buildings
+  - { from: iot,      to: servers,  ports: [tcp/8883] }                 # MQTT to the building controller only
