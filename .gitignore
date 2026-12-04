@@ -1,3 +1,4 @@
 bin/
 lab/
-docs/learning-notes.md
+# Secrets (OSPF key): generated per machine, never committed.
+secrets/

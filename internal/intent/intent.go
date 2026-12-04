@@ -28,7 +28,14 @@ type Campus struct {
 	Loopbacks    netip.Prefix `yaml:"loopbacks"`
 	Links        netip.Prefix `yaml:"links"`
 	BFD          bool         `yaml:"bfd"`
+	// OSPFAuth signs every OSPF message on router-to-router links with HMAC-SHA-256, so a device that does
+	// not hold the key cannot become a neighbour and inject routes. The key itself never goes in this file.
+	OSPFAuth    bool   `yaml:"ospf_auth"`
+	OSPFKeyFile string `yaml:"ospf_key_file"` // default secrets/ospf.key, relative to where fabricctl runs
+	OSPFKey     string `yaml:"-"`             // filled by Load from OSPFKeyFile; never read from YAML
 }
+
+const defaultOSPFKeyFile = "secrets/ospf.key"
 
 type Upstream struct {
 	Name      string `yaml:"name"`
@@ -112,6 +119,29 @@ func Load(path string) (*Intent, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return &in, nil
+}
+
+// LoadOSPFKey reads the shared OSPF secret when ospf_auth is on. Only `compile` calls it: the key ends up in
+// frr.conf, while plan, probe and the tests never need it (a fresh clone has no secrets/ directory).
+// The key is one line of printable text with no spaces (it is written into frr.conf as a single word);
+// `openssl rand -hex 32 > secrets/ospf.key` makes one. A relative path is relative to where fabricctl runs.
+func (in *Intent) LoadOSPFKey() error {
+	if !in.Campus.OSPFAuth {
+		return nil
+	}
+	if in.Campus.OSPFKeyFile == "" {
+		in.Campus.OSPFKeyFile = defaultOSPFKeyFile
+	}
+	b, err := os.ReadFile(in.Campus.OSPFKeyFile)
+	if err != nil {
+		return fmt.Errorf("ospf_auth is on but the key could not be read: %w", err)
+	}
+	key := strings.TrimSpace(string(b))
+	if len(key) < 16 || strings.ContainsAny(key, " \t\r\n") {
+		return fmt.Errorf("ospf key in %s must be one word of at least 16 characters", in.Campus.OSPFKeyFile)
+	}
+	in.Campus.OSPFKey = key
+	return nil
 }
 
 // Zones returns every zone named by a segment, plus "internet".

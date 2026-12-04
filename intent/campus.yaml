@@ -9,6 +9,8 @@ campus:
   loopbacks: 10.255.0.0/24
   links: 10.0.0.0/16              # one /29 per point-to-point link (Docker's bridge takes .1)
   bfd: true                       # sub-second failure detection on every routed link; set false to measure the difference
+  ospf_auth: true                # sign OSPF on router-to-router links (HMAC-SHA-256); key in ospf_key_file, never in git
+  ospf_key_file: secrets/ospf.key
 
 upstreams:
   - name: isp1

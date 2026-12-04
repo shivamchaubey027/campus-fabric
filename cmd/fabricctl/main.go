@@ -36,6 +36,8 @@ func main() {
 
 	switch cmd {
 	case "compile":
+		// Only compile writes the secret into router configs, so only compile needs to read it.
+		check(in.LoadOSPFKey())
 		check(compile(p, *out))
 	case "plan":
 		printPlan(p)
