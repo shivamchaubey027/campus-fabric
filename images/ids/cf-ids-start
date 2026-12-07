@@ -1,0 +1,14 @@
+#!/bin/sh
+# Wait until the border has renamed its interfaces (cf-start), then sniff the ones in the rendered config.
+set -eu
+conf=/etc/suricata/cf/suricata.yaml
+ifaces=$(awk '/- interface:/ {print $3}' "$conf")
+for i in $(seq 60); do
+  missing=""
+  for f in $ifaces; do ip link show "$f" >/dev/null 2>&1 || missing="$missing $f"; done
+  [ -z "$missing" ] && break
+  sleep 1
+done
+[ -n "$missing" ] && { echo "cf-ids-start: interfaces never appeared:$missing" >&2; exit 1; }
+rm -f /var/run/suricata.pid
+exec suricata -c "$conf" --af-packet

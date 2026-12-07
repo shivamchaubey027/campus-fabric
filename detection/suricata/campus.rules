@@ -1,0 +1,15 @@
+# Campus IDS rules, reviewed like code. Production loads a maintained feed (ET Open / ET Pro) as well;
+# these four cover the lab's scenarios. HOME_NET = every campus address (rendered from intent/campus.yaml).
+# sid 9000000+ is the local range: it never collides with published rules.
+
+# A campus host running an attack tool against a website outside (sqlmap, nikto, nmap scripts announce themselves).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"CF attack tool user-agent leaving campus"; flow:to_server,established; http.user_agent; pcre:"/sqlmap|nikto|nmap/i"; classtype:web-application-attack; sid:9000001; rev:1;)
+
+# Telnet, SMB or RDP to the internet: worms spread this way, and no campus user needs them outbound.
+alert tcp $HOME_NET any -> $EXTERNAL_NET [23,445,3389] (msg:"CF outbound Telnet/SMB/RDP attempt"; flags:S,12; classtype:policy-violation; sid:9000002; rev:1;)
+
+# One campus host opening many new connections outward in seconds: scanning someone else's network.
+alert tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"CF outbound SYN sweep from one campus host"; flags:S,12; threshold: type both, track by_src, count 30, seconds 10; classtype:attempted-recon; sid:9000003; rev:1;)
+
+# DNS lookup of a known command-and-control domain (a threat-intel indicator; the name is made up).
+alert dns $HOME_NET any -> any any (msg:"CF DNS query for known C2 domain"; dns.query; content:"evil-c2.example"; nocase; classtype:trojan-activity; sid:9000004; rev:1;)

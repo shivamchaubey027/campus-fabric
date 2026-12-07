@@ -24,4 +24,10 @@ if [ -s /etc/frr/nftables.nft ]; then
   nft -f /etc/frr/nftables.nft
 fi
 
+# Ship every logged drop to the collector (detection on): ulogd reads the firewall's NFLOG group.
+if [ -s /etc/frr/ulogd.conf ]; then
+  rm -f /run/ulogd.pid
+  ulogd -d -c /etc/frr/ulogd.conf
+fi
+
 exec /usr/lib/frr/docker-start
