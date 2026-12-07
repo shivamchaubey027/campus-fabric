@@ -187,10 +187,10 @@ Each milestone ends with a commit, the component notes, and the "done when" chec
 | Build | Done when |
 |---|---|
 | Intent, planner, FRR + nft renderers, images, lab boots | OSPF Full everywhere, BFD up, BGP up, staff→web answers, iot→web times out. **Lab booted; checks partly done (section 14).** |
-| Prober (every host × zone × port → matrix vs intent) + failover measurement | Matrix = intent for every cell; table: silent link loss / ISP down / router crash, BFD on vs off, outage ms, 3 runs each |
-| Routing security scenarios: route leak, prefix hijack, rogue OSPF router; then OSPF authentication | Each attack shown working without the control and blocked with it |
-| IDS on the border uplink + firewall drop logs and IDS alerts collected in one place + one detection rule | A port scan from inside the campus raises one alert with source, target and time |
-| Incident-response drill: compromised hostel IoT device scans and tries lateral movement | Detected (detection rule), contained by an intent change, RCA written, 2 runbooks: "building link down", "compromised IoT device" |
+| Prober (every host × zone × port → matrix vs intent) + failover measurement (**done, section 16**) | Matrix = intent for every cell; table: silent link loss / ISP down / router crash, BFD on vs off, outage ms, 3 runs each |
+| Routing security scenarios: route leak, prefix hijack, rogue OSPF router; then OSPF authentication | Each attack shown working without the control and blocked with it. **Done for rogue OSPF and prefix hijack (section 16); route leak not demonstrated.** |
+| IDS on the border uplink + firewall drop logs and IDS alerts collected in one place + one detection rule | A port scan from inside the campus raises one alert with source, target and time. **Done (section 15).** |
+| Incident-response drill: compromised hostel IoT device scans and tries lateral movement | Detected (detection rule), contained by an intent change, RCA written, 2 runbooks: "building link down", "compromised IoT device". **Done (section 15).** |
 | Drift watcher (change integrity) | A hand edit on a live router is reported within one cycle with the diff |
 | README, diagrams, demo script, full dry run from a clean machine | Demo runs start to finish in under 10 minutes; every README number links to the command that produced it |
 
@@ -210,7 +210,8 @@ Each milestone ends with a commit, the component notes, and the "done when" chec
 - RAM: 16 containers fit in ~0.5 GB. An IDS adds a few hundred MB; run one instance on the border only.
 - Firewall logging from inside containers: the kernel does not print netfilter log lines from container
   network namespaces by default (`net.netfilter.nf_log_all_netns=0` on the host). Options: set that sysctl on
-  the host (needs sudo), or log to an NFLOG group and collect inside the container. Decide on detection.
+  the host (needs sudo), or log to an NFLOG group and collect inside the container. **Decided: NFLOG +
+  ulogd in each router (no host change, works on any Docker host).**
 - Docker interface naming and internal networks: covered by cf-start; test it after every Docker upgrade.
 - Timing noise on a laptop: three runs per number; report the spread, not one best run.
 - Scope: if time runs short, drop the drift watcher before detection and incident response.
@@ -222,8 +223,10 @@ Each milestone ends with a commit, the component notes, and the "done when" chec
 2. Detection: which log collector fits ~1 GB of free RAM? Candidates: a plain file collector + a small Go/Python
    detection script (smallest), Loki + Grafana, or Wazuh (closest to a real SIEM, heaviest). Recommendation:
    start with the smallest; name the real-SIEM equivalent of each piece in the README.
+   **Decided: a small Go collector (`cmd/collector`, ~2 MB RAM). Production equivalent: Wazuh/Elastic.**
 3. Detection: IDS mode: passive IDS (copy of traffic) or inline IPS (can block)? Recommendation: IDS first; show the
-   difference by turning one rule into a drop.
+   difference by turning one rule into a drop. **Decided: passive IDS (a sensor in the border's network
+   namespace sees copies of packets; it cannot block). The IPS demo is not done.**
 4. Policy gaps found on the first run (section 14): should servers be allowed outbound updates? Should students
    in different buildings reach each other? Decide, then change the intent, not the configs.
 
@@ -268,3 +271,82 @@ Findings:
 5. Router IDs depend on the order of borders/core/buildings in the intent; reordering renumbers routers.
 6. Several values live in the planner, not the intent: host `.10`, router `.254`, ISP link pool, ISP loopbacks,
    management prefix, "at most 2 borders". Either move them into the intent or list them in the README.
+
+## 15. Detection and incident drill: results
+
+### Design
+```
+building/border routers ── nft drop rule ─► NFLOG group 1 ─► ulogd (JSON) ─UDP 5140, mgmt network─┐
+border1 campus links (to-core1/2) ─► Suricata (in border1's netns) ─► eve.json ──────────────────────┤
+                                                                                                     ▼
+                                                    collector: normalise → events.jsonl → rules → alerts.jsonl
+```
+| Decision | Chosen | Alternatives and why not |
+|---|---|---|
+| Getting drop logs out of containers | nft `log group 1` (NFLOG) + ulogd inside each router | Host sysctl `nf_log_all_netns=1`: needs root on the host and mixes every container's logs in the host kernel log |
+| Transport | JSON over UDP on the management network (users cannot reach it) | TCP/RELP: no loss when the collector is down, but a dead collector can block the sender. Accepted gap |
+| Collector / SIEM | Small Go collector: normalise, store, 4 rules, alert | Wazuh/Elastic: real SIEM, ~1-2 GB RAM. Same pipeline shape |
+| IDS placement | border1 (primary exit), on the campus-facing links, before NAT | On the ISP link: sees only the NAT address, so alerts cannot name the campus host. border2 (backup exit) is not inspected: a known gap |
+| Rules | 4 local Suricata rules (sid 9000001-4) + 3 collector rules | ET Open/Pro feed in production |
+| Alert volume | One alert per rule and source per 5 min cooldown | One per packet: the drill's scan would have been 59 alerts |
+| Authorised scanner | `make probe` opens a maintenance window; events are stored but rules pause | Without it, the prober's denies (328 per run) would trip the scan rule for its source hosts, and the cooldown they start would hide a real scan right after (reasoned, not measured) |
+
+### Results
+- Probe with logging on: **252/252**; 328 deny events from the prober stored during its maintenance window, 0 alerts.
+- **Internal port scan (`make scan`, 3 sources):** one alert each, **0.120 / 0.129 / 0.131 s** from scan start;
+  **1-4 ms** from the first denied packet to the alert (most of the 0.12 s is nmap starting).
+- **Edge IDS (`make ids-check`, 3 runs):** attack-tool user-agent, C2 DNS lookup, outbound SMB, outbound SYN sweep:
+  12/12 alerts, all within **0.15-0.38 s** of the traffic being sent.
+- **Incident drill** (INC-0001): detect 0.141 s; contain 15 s after the alert (scripted operator); firewall
+  applied in place on 5 routers in 1.24 s; probe 252/252 with the camera cut off (its open paths 1/72 → 0/72);
+  rebuilt and released, probe 252/252. RCA: `docs/incidents/INC-0001-hostel-iot.md`.
+  Runbooks: `docs/runbooks/` (compromised device, core router failure, rogue routing device).
+
+### Findings
+1. **NFLOG batching cost ~1 s of detection time.** The kernel queues log messages until 100 packets or 1 s; a
+   short scan never fills the queue. Two of three scans alerted ~1.0 s after the first packet. Fix:
+   `netlink_qthreshold=1` (flush every packet). **ulogd silently ignored the first attempt** (`qthreshold=1`, a
+   key it does not know): an unknown setting should be an error.
+2. **ECMP split flows across the sensor's interfaces.** A request can enter on to-core1 and its reply leave on
+   to-core2. With one capture group per interface the two halves landed on different threads and the HTTP
+   alert came after 12.7 s. Fix: one fanout group (same `cluster-id`) across both links, hashed per flow.
+3. **Reset flows were inspected late.** The lab's test servers reset a connection right after the request
+   (they never read it). The HTTP alert still took 11-12 s in 2 of 3 runs until the closed-flow timeout was
+   lowered to 1 s; then 3/3 runs alerted in ~0.2 s. (Expected ~1 s; the exact Suricata path that made it
+   faster was not traced.)
+4. **Rule limits (known, tested):** a scan slower than 10 targets per 60 s is not detected
+   (`TestSlowScanEscapesTheWindow`); quarantine cannot stop traffic inside one segment (no router in between);
+   the OSPF-on-user-port rule is unit-tested only, not yet triggered on the lab.
+
+## 16. Prober and failover, routing attacks: results
+
+### Prober and failover
+- `make probe`: **252/252** cells match the intent (22.9 s). A hand edit on hostel (drift) dropped it to 240/252:
+  the other building's firewall still blocked the flows (checked at both ends).
+- Silent core failure (`docker kill` of the core carrying a 10 ms udp/53 stream, `make failover`):
+  BFD **on** 1100–1170 ms outage (6 runs), BFD **off** 35.3 / 32.8 / 34.1 s (3 runs). BFD detects in ~300 ms;
+  the rest is OSPF reconverging. Off: detection waits for the 40 s dead interval minus the time since the last hello.
+  Raw: `results/core-failover-02.jsonl` (on), `-03.jsonl` (off).
+
+### Rogue OSPF router (config: `scenarios/rogue/`)
+- **Run A, auth off, rogue on the hostel–core1 link:** a third router on a point-to-point link broke the
+  adjacency (DD sequence mismatches: denial of service, not a hijack). With core1's side of the link down the rogue
+  went Full and announced 10.30.30.0/24 at cost 1: hostel routed the server segment to it (metric 11 instead of 30).
+  Probe **250/252** (students→servers tcp/443 and iot→servers tcp/8883 timed out). tcpdump on the rogue: the
+  student's SYNs arrived and were never answered (blackhole plus metadata capture; forwarding them on would make it
+  a man-in-the-middle). `results/probe-10.jsonl`.
+- **Run B, `ospf_auth: true` (HMAC-SHA-256 key chain):** the rogue never became a neighbour, the route returned to
+  metric 30, probe **252/252** (`results/probe-11.jsonl`).
+- **Run C, rogue on a student segment:** blocked twice before auth matters. The passive interface never joins the
+  OSPF multicast group (hellos ignored, firewall counter 0); unicast hellos to the router hit the input-chain drop
+  (counter 0 → 2).
+- Lesson: `docker network disconnect` reported success while the renamed interface on core1 stayed up; packets,
+  not tool output, are the evidence.
+
+### BGP prefix hijack
+- isp1 announced 8.8.8.0/24. With the inbound filter `ISP1-IN` (default route + web prefix only): **rejected**
+  ("Network not in table" on border1).
+- Filter removed: still not accepted. FRR discards eBGP routes with no policy at all (RFC 8212,
+  `ebgp-requires-policy`). A permit-all route-map (a careless operator): **accepted**, best path, and advertised to
+  border2 over iBGP: the hijack spread through the campus. Filter restored + `clear ip bgp 100.64.0.11 in`: rejected.
+- Real-world fix beyond filters: RPKI route origin validation.
