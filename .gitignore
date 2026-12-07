@@ -2,3 +2,4 @@ bin/
 lab/
 # Secrets (OSPF key): generated per machine, never committed.
 secrets/
+__pycache__/
