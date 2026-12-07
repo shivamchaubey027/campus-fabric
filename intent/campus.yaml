@@ -59,3 +59,18 @@ policy:
   - { from: staff,    to: servers,  ports: [tcp/22, tcp/443] }
   - { from: staff,    to: staff,    ports: [any] }                      # staff in different buildings
   - { from: iot,      to: servers,  ports: [tcp/8883] }                 # MQTT to the building controller only
+
+# Detection: every filtering router ships its firewall drops (rate-limited) to one collector on the management
+# network; a Suricata sensor watches the campus side of the primary internet edge, before NAT, so alerts name
+# the real host. The collector stores every event and turns them into alerts (one per attack, not per packet).
+detection:
+  ids: [border1]                        # primary exit (local_pref 200); border2 is backup and uninspected: a known gap
+  ids_rules: detection/suricata/campus.rules
+  scan_targets: 10                      # one source, 10 distinct denied host:port pairs...
+  scan_window_s: 60                     # ...inside 60 s = a port scan
+  cooldown_s: 300                       # then stay quiet about that source for 5 min
+
+# Containment: addresses listed here are cut off from everything the routers can filter (in and out, open
+# connections included). Same-segment traffic never crosses a router, so a switch port shutdown is still needed
+# for full isolation. Remove the entry after the device is rebuilt.
+quarantine: []

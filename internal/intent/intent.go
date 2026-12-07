@@ -19,6 +19,21 @@ type Intent struct {
 	Core      []string   `yaml:"core"`
 	Buildings []Building `yaml:"buildings"`
 	Policy    []Rule     `yaml:"policy"`
+	// Detection turns on the logging and IDS stack; nil means routers only drop, nothing is collected.
+	Detection *Detection `yaml:"detection"`
+	// Quarantine cuts these campus addresses off from everything a router can filter. It is the containment
+	// step of incident response, so it lives here and goes through the same review as any policy change.
+	Quarantine []netip.Prefix `yaml:"quarantine"`
+}
+
+// Detection: every filtering router ships its firewall drops to one collector on the management network,
+// an IDS watches the campus side of chosen borders, and the collector turns events into alerts.
+type Detection struct {
+	IDS         []string `yaml:"ids"`           // borders that carry a Suricata sensor
+	IDSRules    string   `yaml:"ids_rules"`     // rule file, reviewed like code
+	ScanTargets int      `yaml:"scan_targets"`  // distinct denied host:port pairs from one source...
+	ScanWindowS int      `yaml:"scan_window_s"` // ...within this many seconds = a scan
+	CooldownS   int      `yaml:"cooldown_s"`    // one alert per source and rule in this time, not one per packet
 }
 
 type Campus struct {
@@ -222,10 +237,51 @@ func (in *Intent) Validate() error {
 			}
 		}
 	}
+	if d := in.Detection; d != nil {
+		for _, b := range d.IDS {
+			if !contains(in.Borders, b) {
+				add("detection: ids sensor %q is not a border", b)
+			}
+		}
+		if len(d.IDS) > 0 && d.IDSRules == "" {
+			add("detection: ids_rules must name the rule file")
+		}
+		if d.ScanTargets < 2 || d.ScanWindowS < 1 || d.CooldownS < 0 {
+			add("detection: scan_targets >= 2, scan_window_s >= 1 and cooldown_s >= 0 are required")
+		}
+	}
+	for _, q := range in.Quarantine {
+		if !in.campusSegment(q) {
+			add("quarantine %s: not inside any campus segment", q)
+		}
+	}
 	if len(errs) > 0 {
 		return fmt.Errorf("invalid intent:\n  - %s", strings.Join(errs, "\n  - "))
 	}
 	return nil
+}
+
+// campusSegment reports whether q sits inside one of the campus segments (10.<building>.<segment>.0/24).
+func (in *Intent) campusSegment(q netip.Prefix) bool {
+	for _, b := range in.Buildings {
+		for _, s := range b.Segments {
+			seg := netip.PrefixFrom(netip.AddrFrom4([4]byte{10, byte(b.ID), byte(s.ID), 0}), 24)
+			if seg.Contains(q.Addr()) && q.Bits() >= seg.Bits() {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Quarantined reports whether a is cut off by the quarantine list.
+func (in *Intent) Quarantined(a netip.Addr) bool {
+	for _, q := range in.Quarantine {
+		if q.Contains(a) {
+			return true
+		}
+	}
+	return false
 }
 
 // Allowed reports whether intent permits traffic from zone a to zone b on port p.

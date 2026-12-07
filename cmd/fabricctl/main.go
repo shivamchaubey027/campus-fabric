@@ -113,6 +113,24 @@ func compile(p *plan.Plan, out string) error {
 		files[filepath.Join(dir, "vtysh.conf")] = "service integrated-vtysh-config\n"
 		files[filepath.Join(dir, "links.map")] = render.LinksMap(n)
 		files[filepath.Join(dir, "nftables.nft")] = render.NFT(p, n)
+		files[filepath.Join(dir, "ulogd.conf")] = render.ULOGD(p, n)
+	}
+	if d := p.Intent.Detection; d != nil {
+		rules, err := os.ReadFile(d.IDSRules)
+		if err != nil && len(d.IDS) > 0 {
+			return fmt.Errorf("ids rules: %w", err)
+		}
+		for _, b := range d.IDS {
+			files[filepath.Join("ids", b, "suricata.yaml")] = render.Suricata(p, p.Node(b))
+			files[filepath.Join("ids", b, "campus.rules")] = string(rules)
+		}
+		// Created here, owned by whoever runs compile, so the user can read logs and set a maintenance window
+		// even though the containers write as root.
+		for _, dir := range append([]string{"logs"}, idsLogDirs(d.IDS)...) {
+			if err := os.MkdirAll(filepath.Join(out, dir), 0o755); err != nil {
+				return err
+			}
+		}
 	}
 	for name, body := range files {
 		path := filepath.Join(out, name)
@@ -125,6 +143,14 @@ func compile(p *plan.Plan, out string) error {
 	}
 	fmt.Printf("compiled %d routers, %d hosts, %d networks into %s/\n", len(p.Nodes), len(p.Hosts), len(p.Networks)+1, out)
 	return nil
+}
+
+func idsLogDirs(borders []string) []string {
+	var out []string
+	for _, b := range borders {
+		out = append(out, filepath.Join("logs", "ids", b))
+	}
+	return out
 }
 
 func printPlan(p *plan.Plan) {

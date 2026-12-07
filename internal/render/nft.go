@@ -35,6 +35,29 @@ func ZonePrefixes(p *plan.Plan) map[string][]netip.Prefix {
 	return z
 }
 
+// LogGroup is the NFLOG group every logged drop goes to; ulogd on the router reads it and ships it.
+const LogGroup = 1
+
+// dropRule writes a counted drop. With detection on, a rate-limited NFLOG rule goes first, so every drop
+// becomes an event for the collector, but a flood cannot turn into a log flood (packets over the limit
+// are still dropped, just not logged). With detection off only the default deny logs, to the kernel log.
+func dropRule(w func(string, ...any), p *plan.Plan, match, tag, comment string) {
+	m := match
+	if m != "" {
+		m += " "
+	}
+	if p.Intent.Detection != nil {
+		w("    %slimit rate 100/second burst 200 packets log prefix \"%s \" group %d", m, tag, LogGroup)
+		w("    %scounter drop comment \"%s\"", m, comment)
+		return
+	}
+	if tag == "cf-deny" {
+		w("    %scounter log prefix \"cf-deny \" level info drop comment \"%s\"", m, comment)
+		return
+	}
+	w("    %scounter drop comment \"%s\"", m, comment)
+}
+
 func set(name string, pfx []netip.Prefix) string {
 	el := make([]string, len(pfx))
 	for i, x := range pfx {
@@ -69,20 +92,32 @@ func buildingNFT(p *plan.Plan, n *plan.Node) string {
 	}
 	b.WriteString(set("infra", InfraPrefixes(p)))
 	b.WriteString(set("campus", append(campus, InfraPrefixes(p)...)))
+	quarantine := len(in.Quarantine) > 0
+	if quarantine {
+		b.WriteString(set("quarantine", in.Quarantine))
+	}
 	w("")
 	w("  chain input {")
 	w("    type filter hook input priority filter; policy accept;")
+	if quarantine {
+		dropRule(w, p, "ip saddr @quarantine", "cf-quarantine", "quarantine: contained host may not even reach its gateway")
+	}
 	w("    iifname \"seg-*\" icmp type echo-request accept comment \"users may ping their gateway\"")
 	w("    iifname \"seg-*\" ct state established,related accept")
-	w("    iifname \"seg-*\" counter drop comment \"users never reach the router itself\"")
+	dropRule(w, p, "iifname \"seg-*\"", "cf-input-deny", "users never reach the router itself")
 	w("  }")
 	w("")
 	w("  chain forward {")
 	w("    type filter hook forward priority filter; policy drop;")
+	if quarantine {
+		// Before the established rule on purpose: containment must also cut connections already open.
+		dropRule(w, p, "ip saddr @quarantine", "cf-quarantine", "quarantine: nothing out")
+		dropRule(w, p, "ip daddr @quarantine", "cf-quarantine", "quarantine: nothing in")
+	}
 	w("    ct state established,related accept")
 	w("    ct state invalid counter drop")
 	w("    iifname != \"seg-*\" oifname != \"seg-*\" accept comment \"transit: neither end is one of my segments\"")
-	w("    ip daddr @infra counter drop comment \"users never reach router addresses\"")
+	dropRule(w, p, "ip daddr @infra", "cf-infra-deny", "users never reach router addresses")
 	for i, r := range in.Policy {
 		src := "ip saddr @z_" + r.From
 		dst := "ip daddr @z_" + r.To
@@ -103,7 +138,7 @@ func buildingNFT(p *plan.Plan, n *plan.Node) string {
 			}
 		}
 	}
-	w("    counter log prefix \"cf-deny \" level info drop comment \"default deny\"")
+	dropRule(w, p, "", "cf-deny", "default deny")
 	w("  }")
 	w("}")
 	return b.String()
@@ -131,10 +166,11 @@ func borderNFT(p *plan.Plan, n *plan.Node) string {
 	w("table inet campus {")
 	w("  chain forward {")
 	w("    type filter hook forward priority filter; policy accept;")
-	w("    iifname %s ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, %s } counter drop comment \"anti-spoofing: never a source from the internet\"", ifs, in.Campus.PublicPrefix)
-	w("    oifname %s ip saddr != 10.0.0.0/8 counter drop comment \"BCP 38: only campus sources leave\"", ifs)
+	dropRule(w, p, fmt.Sprintf("iifname %s ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, %s }", ifs, in.Campus.PublicPrefix),
+		"cf-spoof-in", "anti-spoofing: never a source from the internet")
+	dropRule(w, p, fmt.Sprintf("oifname %s ip saddr != 10.0.0.0/8", ifs), "cf-spoof-out", "BCP 38: only campus sources leave")
 	w("    iifname %s ct state established,related accept", ifs)
-	w("    iifname %s counter drop comment \"no connections opened from the internet\"", ifs)
+	dropRule(w, p, fmt.Sprintf("iifname %s", ifs), "cf-inbound-deny", "no connections opened from the internet")
 	w("  }")
 	w("}")
 	w("table ip campus_nat {")

@@ -83,6 +83,9 @@ type Plan struct {
 	Segments []*SegmentPlan
 	Hosts    []*Host
 	Mgmt     *Network
+	// CollectorIP is where every router ships its firewall drops: on the management network, which users
+	// cannot reach, so a compromised laptop cannot flood or tamper with the log stream.
+	CollectorIP netip.Addr
 }
 
 func (p *Plan) Node(name string) *Node { return p.byName[name] }
@@ -99,6 +102,7 @@ func Build(in *intent.Intent) (*Plan, error) {
 	}
 	p := &Plan{Intent: in, byName: map[string]*Node{}}
 	p.Mgmt = &Network{Name: "mgmt", Prefix: mgmtPrefix, Gateway: nth(mgmtPrefix, 1), Kind: KindMgmt}
+	p.CollectorIP = nth(mgmtPrefix, 5)
 
 	addNode := func(n *Node) {
 		p.Nodes = append(p.Nodes, n)

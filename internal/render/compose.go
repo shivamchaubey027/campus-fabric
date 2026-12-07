@@ -8,9 +8,11 @@ import (
 )
 
 const (
-	RouterImage = "campus-router:latest"
-	HostImage   = "campus-host:latest"
-	Prefix      = "cf-" // container name prefix, keeps the lab apart from anything else on the machine
+	RouterImage    = "campus-router:latest"
+	HostImage      = "campus-host:latest"
+	CollectorImage = "campus-collector:latest"
+	IDSImage       = "campus-ids:latest"
+	Prefix         = "cf-" // container name prefix, keeps the lab apart from anything else on the machine
 )
 
 // Compose renders the lab: one container per router and host, one internal Docker network per link.
@@ -53,6 +55,32 @@ func Compose(p *plan.Plan) string {
 		w("    environment: { GATEWAY: %s, PORTS: \"%s\" }", h.Gateway, ports(p))
 		w("    networks:")
 		w("      %s: { ipv4_address: %s }", h.Network.Name, h.Addr.Addr())
+	}
+	if d := p.Intent.Detection; d != nil {
+		// One collector on the management network: routers reach it, users cannot.
+		w("  collector:")
+		w("    image: %s", CollectorImage)
+		w("    container_name: %scollector", Prefix)
+		w("    hostname: collector")
+		w("    labels: { campus.role: collector }")
+		w("    mem_limit: 64m")
+		w("    environment: { LISTEN: \":%d\", DATA: /data, SCAN_TARGETS: \"%d\", SCAN_WINDOW: \"%ds\", COOLDOWN: \"%ds\" }",
+			CollectorPort, d.ScanTargets, d.ScanWindowS, d.CooldownS)
+		w("    volumes: [\"./logs:/data\"]")
+		w("    networks:")
+		w("      mgmt: { ipv4_address: %s }", p.CollectorIP)
+		// Each sensor shares its border's network namespace, so it sees that router's interfaces.
+		for _, b := range d.IDS {
+			w("  ids-%s:", b)
+			w("    image: %s", IDSImage)
+			w("    container_name: %sids-%s", Prefix, b)
+			w("    labels: { campus.role: ids }")
+			w("    network_mode: \"service:%s\"", b)
+			w("    depends_on: [%s]", b)
+			w("    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]")
+			w("    mem_limit: 256m")
+			w("    volumes: [\"./ids/%s:/etc/suricata/cf:ro\", \"./logs/ids/%s:/var/log/suricata\"]", b, b)
+		}
 	}
 	w("networks:")
 	nets := append([]*plan.Network{}, p.Networks...)

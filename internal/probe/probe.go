@@ -48,7 +48,10 @@ func Expected(p *plan.Plan, src, dst *plan.Host, pt intent.Port) bool {
 		return false // nothing may start from outside the campus
 	}
 	if src.Segment != nil && src.Segment == dst.Segment {
-		return true // same segment: no router in between, so nothing can filter it
+		return true // same segment: no router in between, so nothing can filter it (not even quarantine)
+	}
+	if p.Intent.Quarantined(src.Addr.Addr()) || p.Intent.Quarantined(dst.Addr.Addr()) {
+		return false // contained host: nothing in, nothing out
 	}
 	return p.Intent.Allowed(src.Zone, dst.Zone, pt)
 }

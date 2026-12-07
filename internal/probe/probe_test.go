@@ -3,6 +3,7 @@ package probe
 import (
 	"bytes"
 	"context"
+	"net/netip"
 	"strings"
 	"testing"
 
@@ -124,5 +125,22 @@ func TestRunFindsEveryMismatch(t *testing.T) {
 	WriteMatrix(&buf, rs, p.Intent.ProbePorts())
 	if strings.Count(buf.String(), symWrong) != 3+1 { // three cells plus the legend
 		t.Errorf("matrix should mark exactly 3 cells:\n%s", buf.String())
+	}
+}
+
+// A quarantined host is expected to reach nothing and be reached by nothing, and nobody else changes.
+func TestQuarantineExpectations(t *testing.T) {
+	p := loadPlan(t)
+	iot, srv, stu := host(t, p, "hostel-iot"), host(t, p, "admin-servers"), host(t, p, "hostel-students")
+	mqtt, https := port(t, "tcp/8883"), port(t, "tcp/443")
+	if !Expected(p, iot, srv, mqtt) {
+		t.Fatal("before quarantine iot -> servers mqtt is allowed")
+	}
+	p.Intent.Quarantine = []netip.Prefix{netip.PrefixFrom(iot.Addr.Addr(), 32)}
+	if Expected(p, iot, srv, mqtt) {
+		t.Fatal("quarantined iot must not reach servers")
+	}
+	if !Expected(p, stu, srv, https) {
+		t.Fatal("quarantine of iot must not change students -> servers")
 	}
 }
