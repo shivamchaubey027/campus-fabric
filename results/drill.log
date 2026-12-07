@@ -1,0 +1,71 @@
+=== DETECT
+21:42:28.253 attack: hostel-iot (10.20.40.10) scans the campus
+  hostel-iot (10.20.40.10): alert in 0.141s | port scan: 10.20.40.10 hit 10 denied host:port targets in 0s | alerts for this scan: 1 | scan took 3.2s
+results written to results/scan-04.jsonl
+=== TRIAGE
+source 10.20.40.10: 187 events, 21:33:16.776452Z -> 21:42:31.106936Z
+  by rule:    {'cf-deny': 187}
+  by sensor:  {'hostel': 187}
+  dst hosts:  ['10.10.10.10', '10.10.20.10', '10.20.10.10', '10.30.20.10', '10.30.30.10', '198.51.100.10']
+  dst ports:  [21, 22, 23, 25, 53, 80, 139, 443, 445, 3306, 3389, 8080, 8883, 9999]
+  ALERT 21:42:28.604713414Z internal-scan [high] port scan: 10.20.40.10 hit 10 denied host:port targets in 0s
+=== conntrack on hostel for 10.20.40.10 (before containment)
+tcp      6 8 CLOSE src=10.20.40.10 dst=10.30.30.10 sport=44247 dport=8883 src=10.30.30.10 dst=10.20.40.10 sport=8883 dport=44247 mark=0 use=1
+tcp      6 103 TIME_WAIT src=10.20.40.10 dst=10.30.30.10 sport=50576 dport=8883 src=10.30.30.10 dst=10.20.40.10 sport=8883 dport=50576 [ASSURED] mark=0 use=1
+conntrack v1.4.8 (conntrack-tools): 2 flow entries have been shown.
+=== CONTAIN 21:42:42.271: reviewed change
+diff --git a/intent/campus.yaml b/intent/campus.yaml
+index d52b89b..188c64d 100644
+--- a/intent/campus.yaml
++++ b/intent/campus.yaml
+@@ -59,3 +59,19 @@ policy:
+   - { from: staff,    to: servers,  ports: [tcp/22, tcp/443] }
+   - { from: staff,    to: staff,    ports: [any] }                      # staff in different buildings
+   - { from: iot,      to: servers,  ports: [tcp/8883] }                 # MQTT to the building controller only
++
++# Detection: every filtering router ships its firewall drops (rate-limited) to one collector on the management
++# network; a Suricata sensor watches the campus side of the primary internet edge, before NAT, so alerts name
++# the real host. The collector stores every event and turns them into alerts (one per attack, not per packet).
++detection:
++  ids: [border1]                        # primary exit (local_pref 200); border2 is backup and uninspected: a known gap
++  ids_rules: detection/suricata/campus.rules
++  scan_targets: 10                      # one source, 10 distinct denied host:port pairs...
++  scan_window_s: 60                     # ...inside 60 s = a port scan
++  cooldown_s: 300                       # then stay quiet about that source for 5 min
++
++# Containment: addresses listed here are cut off from everything the routers can filter (in and out, open
++# connections included). Same-segment traffic never crosses a router, so a switch port shutdown is still needed
++# for full isolation. Remove the entry after the device is rebuilt.
++quarantine:
++  - 10.20.40.10/32                      # INC-0001: hostel-iot camera scanning campus (alert internal-scan)
+=== make contain
+  admin: deleted 1 tracked connection(s) from 10.20.40.10
+  hostel: deleted 1 tracked connection(s) from 10.20.40.10
+firewall applied on every filtering router in 1242 ms
+=== 21:42:43.737 hostel forward chain head
+		type filter hook forward priority filter; policy drop;
+		ip saddr @quarantine limit rate 100/second burst 200 packets log prefix "cf-quarantine " group 1
+		ip saddr @quarantine counter packets 0 bytes 0 drop comment "quarantine: nothing out"
+		ip daddr @quarantine limit rate 100/second burst 200 packets log prefix "cf-quarantine " group 1
+		ip daddr @quarantine counter packets 0 bytes 0 drop comment "quarantine: nothing in"
+		ct state established,related accept
+=== conntrack after
+conntrack v1.4.8 (conntrack-tools): 0 flow entries have been shown.
+=== VERIFY 21:42:53.420: probe with quarantine expectations
+252/252 cells match the intent (0 mismatches) in 23.2s
+results written to results/probe-14.jsonl
+cells involving hostel-iot: n/a
+=== camera tries again (MQTT to the broker, which policy allowed before)
+8883/tcp filtered secure-mqtt
+21:42:28.604 ALERT [high] port scan: 10.20.40.10 hit 10 denied host:port targets in 0s | first seen 21:42:28.601 | sensors hostel
+21:43:17.003 ALERT [low] quarantined 10.20.40.10 is still sending (10.20.40.10 -> 10.30.30.10:tcp/8883) | first seen 21:43:17.003 | sensors hostel
+probe-12.jsonl iot cells 72 reached 1 | iot->servers 8883: allow answered
+probe-14.jsonl iot cells 72 reached 0 | iot->servers 8883: deny timeout
+=== ERADICATE 21:43:31.798: rebuild the camera from a clean image
+ Container cf-hostel-iot  Started
+=== RECOVER 21:43:32.727: lift quarantine (reviewed change)
+# for full isolation. Remove the entry after the device is rebuilt.
+quarantine: []
+firewall applied on every filtering router in 528 ms
+252/252 cells match the intent (0 mismatches) in 23.3s
+=== CLOSED 21:44:00.223
